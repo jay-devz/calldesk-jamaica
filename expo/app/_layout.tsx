@@ -5,7 +5,7 @@ import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -19,6 +19,9 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { Reminders } from "../components/calldesk/Reminders";
+import { load } from "../lib/calldesk/store";
+import { palette } from "../lib/theme";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -57,6 +60,7 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const colors = palette[scheme];
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -69,6 +73,10 @@ export default function RootLayout() {
     if (Platform.OS !== "web") return;
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
+
+  useEffect(() => {
+    load();
+  }, []);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
   if (!entranceReady) return null;
@@ -84,15 +92,29 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
+                <StatusBar style="light" />
                 <ExpandHost>
                   <Stack
                     screenOptions={{
                       headerShown: false,
+                      headerShadowVisible: false,
+                      headerBackButtonDisplayMode: "minimal",
+                      headerTintColor: colors.foreground,
+                      headerTitleStyle: { color: colors.foreground },
+                      headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+                      contentStyle: { backgroundColor: colors.background },
                       ...platformStackOptions,
                     }}
-                  />
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="lead/[id]" options={{ headerShown: true, title: "Lead" }} />
+                    <Stack.Screen name="lead-form" options={{ headerShown: true, title: "Lead" }} />
+                    <Stack.Screen name="import" options={{ headerShown: true, title: "Paste leads" }} />
+                    <Stack.Screen name="script/[niche]" options={{ headerShown: true, title: "Script" }} />
+                    <Stack.Screen name="autodial" options={{ headerShown: true, title: "Auto-dial" }} />
+                  </Stack>
                 </ExpandHost>
+                <Reminders />
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

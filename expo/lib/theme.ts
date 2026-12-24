@@ -11,40 +11,31 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-export const palette = {
-  light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
-  },
-  dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
-  },
-} as const;
+// A call sheet that dials itself. Used in the dark, so both schemes share the night palette.
+const night = {
+    background: "#0b1110",
+    foreground: "#f2f5f3",
+    card: "#151d1b",
+    cardForeground: "#f2f5f3",
+    primary: "#35d07f",
+    primaryPressed: "#2bb36c",
+    primaryForeground: "#04130b",
+    secondary: "#1e2927",
+    secondaryForeground: "#f2f5f3",
+    muted: "#1e2927",
+    mutedForeground: "#9aa8a3",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a0503",
+    border: "#26322f",
+    input: "#1e2927",
+    // Outcome hues, one lightness: slate for no answer, coral for not interested, amber for callback, the call green for booked.
+    noAnswer: "#9db0c9",
+    notInterested: "#f08a7e",
+    callback: "#f2b544",
+    booked: "#35d07f",
+  } as const;
+
+export const palette = { light: night, dark: night } as const;
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];

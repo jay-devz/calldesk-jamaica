@@ -18,7 +18,7 @@ export default {
         background: semantic("background"),
         foreground: semantic("foreground"),
         card: { DEFAULT: semantic("card"), foreground: semantic("card-foreground") },
-        primary: { DEFAULT: semantic("primary"), foreground: semantic("primary-foreground") },
+        primary: { DEFAULT: semantic("primary"), pressed: semantic("primary-pressed"), foreground: semantic("primary-foreground") },
         secondary: { DEFAULT: semantic("secondary"), foreground: semantic("secondary-foreground") },
         muted: { DEFAULT: semantic("muted"), foreground: semantic("muted-foreground") },
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },

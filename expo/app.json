@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "CallDesk",
     "slug": "p9e9268e875394bd09b04c890685fba5e",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "p9e9268e875394bd09b04c890685fba5e",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,10 +28,14 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-sharing"
     ],
     "android": {
-      "package": "app.p9e9268e875394bd09b04c890685fba5e"
+      "package": "app.p9e9268e875394bd09b04c890685fba5e",
+      "permissions": [
+        "android.permission.CALL_PHONE"
+      ]
     }
   }
 }
