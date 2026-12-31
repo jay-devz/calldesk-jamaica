@@ -112,6 +112,7 @@ export default function RootLayout() {
                     <Stack.Screen name="import" options={{ headerShown: true, title: "Paste leads" }} />
                     <Stack.Screen name="script/[niche]" options={{ headerShown: true, title: "Script" }} />
                     <Stack.Screen name="autodial" options={{ headerShown: true, title: "Auto-dial" }} />
+                    <Stack.Screen name="call" options={{ presentation: "fullScreenModal", gestureEnabled: false }} />
                   </Stack>
                 </ExpandHost>
                 <Reminders />

@@ -29,7 +29,8 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      "./plugins/with-calldesk-dialer"
     ],
     "android": {
       "package": "app.p9e9268e875394bd09b04c890685fba5e",

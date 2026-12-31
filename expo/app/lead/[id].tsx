@@ -49,6 +49,7 @@ export default function LeadScreen() {
 
   const call = async () => {
     const result = await placeCall(lead.phone);
+    if (result === "incall") router.push("/call");
     setNotice(
       result === "none"
         ? "This device cannot place calls. On your phone, this button calls the lead."

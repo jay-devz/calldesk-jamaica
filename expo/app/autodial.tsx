@@ -9,7 +9,7 @@ import { CallbackSheet } from "@/components/calldesk/sheets";
 import { useAtTime, useNow } from "@/components/native";
 import { Text } from "@/components/ui/Text";
 import { useToast, useToastClearance } from "@/components/ui/Toast";
-import { type DialResult, directCallSupported, placeCall } from "@/lib/calldesk/dialer";
+import { callControls, type DialResult, directCallSupported, placeCall, useCurrentCall } from "@/lib/calldesk/dialer";
 import { buildQueue, formatPhone, OUTCOME_LABEL, type Outcome } from "@/lib/calldesk/logic";
 import { getState, logCall, useData } from "@/lib/calldesk/store";
 import { success } from "@/lib/haptics";
@@ -53,6 +53,10 @@ export default function AutoDialScreen() {
   const [tallyOf, setTallyOf] = useState<Record<Outcome, number>>({ no_answer: 0, not_interested: 0, callback: 0, booked: 0 });
   const [skipped, setSkipped] = useState(0);
   const calling = useRef(false);
+  const call = useCurrentCall();
+  const live = !!call && call.state !== "disconnected";
+  // Set while an in-app call runs: the outcome buttons wait for it to end. Holds the id of the call before it.
+  const [waiting, setWaiting] = useState<{ before?: string } | null>(null);
   // The outcome and pause buttons stay clear: the Undo toast rises above the bar that holds them.
   const [barHeight, setBarHeight] = useState(0);
   useToastClearance(Math.max(0, barHeight - insets.bottom));
@@ -69,13 +73,22 @@ export default function AutoDialScreen() {
     calling.current = true;
     setPausedAt(null);
     setPhase("outcome");
-    setDial(await placeCall(target.phone));
+    const before = call?.id;
+    const result = await placeCall(target.phone);
+    setDial(result);
+    if (result === "incall") {
+      setWaiting({ before });
+      router.push("/call");
+    } else {
+      setWaiting(null);
+    }
     calling.current = false;
   };
 
   const startCountdown = (next: number) => {
     setIndex(next);
     setDial(null);
+    setWaiting(null);
     if (next >= total) {
       setPhase("done");
       return;
@@ -88,6 +101,15 @@ export default function AutoDialScreen() {
   useEffect(() => {
     if (data.loaded && phase !== "done" && index < total && !lead) startCountdown(index + 1);
   });
+
+  useEffect(() => {
+    if (waiting && call?.state === "disconnected" && call.id !== waiting.before) setWaiting(null);
+  }, [waiting, call]);
+
+  // Never count down into another call, for instance one that rang in during the countdown.
+  useEffect(() => {
+    if (live && phase === "countdown" && pausedAt === null) setPausedAt(Date.now());
+  }, [live, phase, pausedAt]);
 
   useAtTime(phase === "countdown" && pausedAt === null ? new Date(endsAt) : undefined, () => callLead(index));
 
@@ -110,6 +132,7 @@ export default function AutoDialScreen() {
   };
 
   const skip = () => {
+    if (waiting && live) callControls.hangUp();
     setSkipped((n) => n + 1);
     startCountdown(index + 1);
   };
@@ -121,7 +144,11 @@ export default function AutoDialScreen() {
   };
 
   const dialNotice =
-    dial === "dialer"
+    dial === "incall"
+      ? waiting
+        ? "On a call in CallDesk. The outcome buttons appear when it ends."
+        : "Call ended. Tap what happened."
+      : dial === "dialer"
       ? "CallDesk could not place this call itself, so it opened the dialer with the number filled in. Press its call button, then come back here."
       : dial === "none"
         ? "This device cannot place calls. On your phone, the lead is called at this point."
@@ -191,7 +218,17 @@ export default function AutoDialScreen() {
         style={{ paddingBottom: insets.bottom + 16 }}
       >
         {phase === "ready" ? <BigButton label="Start calling" icon="phone.fill" onPress={() => callLead(index)} className="min-h-[68px]" /> : null}
-        {phase === "outcome" ? (
+        {phase === "outcome" && waiting ? (
+          <>
+            <BigButton label="Return to call" icon="phone.fill" onPress={() => router.push("/call")} className="min-h-[68px]" />
+            <View className="flex-row gap-stack">
+              {/* A way out if Android never started the call. */}
+              {!live ? <BigButton label="Log outcome" tone="quiet" onPress={() => setWaiting(null)} className="flex-1" /> : null}
+              <BigButton label="Skip" tone="quiet" icon="forward" onPress={skip} className="flex-1" accessibilityLabel="Skip this lead without logging a call" />
+            </View>
+          </>
+        ) : null}
+        {phase === "outcome" && !waiting ? (
           <>
             <OutcomeGrid onPick={(o) => (o === "callback" ? setAskCallback(true) : log(o))} />
             <View className="flex-row gap-stack">

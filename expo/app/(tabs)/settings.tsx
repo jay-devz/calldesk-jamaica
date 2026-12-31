@@ -5,7 +5,7 @@ import { BigButton, ScreenTitle, SectionTitle, useTabInsets } from "@/components
 import { Stepper } from "@/components/native";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { directCallAllowed, directCallSupported } from "@/lib/calldesk/dialer";
+import { directCallAllowed, directCallSupported, inCallSupported, isDefaultDialer, requestDefaultDialer } from "@/lib/calldesk/dialer";
 import { exportCsv } from "@/lib/calldesk/export";
 import { callsCsv, dayKey, leadsCsv } from "@/lib/calldesk/logic";
 import { clearSamples, hasSamples, setSettings, useData } from "@/lib/calldesk/store";
@@ -17,8 +17,13 @@ export default function SettingsScreen() {
   const toast = useToast();
   const [allowed, setAllowed] = useState(false);
 
+  const [isPhoneApp, setIsPhoneApp] = useState(false);
+
   useEffect(() => {
-    const check = () => directCallAllowed().then(setAllowed);
+    const check = () => {
+      directCallAllowed().then(setAllowed);
+      isDefaultDialer().then(setIsPhoneApp);
+    };
     check();
     const sub = AppState.addEventListener("change", (s) => s === "active" && check());
     return () => sub.remove();
@@ -29,7 +34,15 @@ export default function SettingsScreen() {
     if (!ok) toast.show({ message: "The file could not be exported. Try again." });
   };
 
-  const calling = directCallSupported
+  const makePhoneApp = async () => {
+    const granted = await requestDefaultDialer();
+    setIsPhoneApp(granted);
+    if (!granted) toast.show({ message: "CallDesk was not made the phone app. Calling works as before." });
+  };
+
+  const calling = isPhoneApp
+    ? "Calls happen inside CallDesk, on its own call screen."
+    : directCallSupported
     ? allowed
       ? "CallDesk places each call itself."
       : "CallDesk will ask to place calls the first time you call. Until you allow it, it opens the dialer with the number filled in."
@@ -66,6 +79,7 @@ export default function SettingsScreen() {
           format={(v) => `${v} sec`}
         />
         <Text className="text-[15px] text-muted-foreground">{calling}</Text>
+        {inCallSupported && !isPhoneApp ? <BigButton label="Make CallDesk the phone app" icon="phone.fill" onPress={makePhoneApp} /> : null}
       </View>
 
       <SectionTitle className="mt-group">Export</SectionTitle>
